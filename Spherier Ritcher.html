@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sphérier - Le Prisonnier Perdu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .character-panel {
+            width: 350px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .spherier-panel {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .character-name {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .photo-section {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #666;
+            margin: 0 auto 15px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .health-bars { margin: 15px 0; }
+        .health-bar { margin: 8px 0; position: relative; }
+        .bar-container {
+            height: 20px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .bar-fill { height: 100%; transition: width 0.3s ease; }
+        .pv { background: #e74c3c; }
+        .sm { background: #4caf50; }
+        .mp { background: #9b59b6; }
+        .bp { background: #8b4513; }
+
+        .bar-text {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px #000;
+            cursor: pointer;
+        }
+
+        .level-info {
+            background: rgba(33, 150, 243, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+        }
+
+        .equipment-slot {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #555;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .equipment-slot:hover { background: rgba(255, 255, 255, 0.2); }
+        .equipment-slot.equipped { background: rgba(76, 175, 80, 0.3); border-color: #4caf50; }
+        .equipment-slot.gris { background: rgba(102, 102, 102, 0.3); border-color: #666; }
+        .equipment-slot.vert { background: rgba(76, 175, 80, 0.3); border-color: #4caf50; }
+        .equipment-slot.bleu { background: rgba(33, 150, 243, 0.3); border-color: #2196f3; }
+        .equipment-slot.mauve { background: rgba(156, 39, 176, 0.3); border-color: #9c27b0; }
+        .equipment-slot.orange { background: rgba(255, 152, 0, 0.3); border-color: #ff9800; }
+        .equipment-slot.or { background: rgba(255, 215, 0, 0.3); border-color: #ffd700; }
+
+        .bonus-section { margin: 15px 0; }
+        .bonus-input {
+            width: 100%;
+            padding: 8px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .skills-section { margin-top: 20px; }
+        .skill-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .wolf-spherier {
+            width: 800px;
+            height: 600px;
+            position: relative;
+            margin: 0 auto;
+            transform: scale(0.8);
+        }
+
+        .node {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #666;
+            border-radius: 50%;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .node:hover {
+            transform: scale(1.2);
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .node.unlocked { background: #4caf50; border-color: #66bb6a; }
+        .node.current { background: #2196f3; border-color: #42a5f5; animation: pulse 2s infinite; }
+        .node.available { border-color: #ffc107; background: #333; }
+
+        .node.gris { background: #666; border-color: #888; }
+        .node.vert { background: #4caf50; border-color: #66bb6a; }
+        .node.bleu { background: #2196f3; border-color: #42a5f5; }
+        .node.mauve { background: #9c27b0; border-color: #ba68c8; }
+        .node.orange { background: #ff9800; border-color: #ffb74d; }
+        .node.or { background: #ffd700; border-color: #ffed4e; }
+        .node.rouge { background: #f44336; border-color: #ef5350; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        .connection {
+            position: absolute;
+            height: 2px;
+            background: #444;
+            transform-origin: left center;
+            z-index: 5;
+        }
+        .connection.active { background: #4caf50; }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: #4caf50;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .zoom-btn {
+            width: 30px;
+            height: 30px;
+            background: #4caf50;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            margin: 5% auto;
+            padding: 20px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            color: white;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="character-panel">
+            <input type="text" class="character-name" id="characterName" value="Ritcher Valehart">
+            
+            <div class="photo-section" onclick="changePhoto()">
+                <img id="characterPhoto" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                <span id="photoPlaceholder">Cliquer pour changer<br>Photo PNG 120x120</span>
+            </div>
+            <input type="file" id="photoInput" style="display: none;" accept=".png" onchange="loadPhoto(event)">
+
+            <div class="health-bars">
+                <div class="health-bar">
+                    <div class="bar-container">
+                        <div class="bar-fill pv" id="pvBar"></div>
+                    </div>
+                    <div class="bar-text" id="pvText" onclick="editHealth('pv')">750/750</div>
+                </div>
+                <div class="health-bar">
+                    <div class="bar-container">
+                        <div class="bar-fill sm" id="smBar"></div>
+                    </div>
+                    <div class="bar-text" id="smText" onclick="editHealth('sm')">50/50</div>
+                </div>
+                <div class="health-bar">
+                    <div class="bar-container">
+                        <div class="bar-fill mp" id="mpBar"></div>
+                    </div>
+                    <div class="bar-text" id="mpText" onclick="editHealth('mp')">75/75</div>
+                </div>
+                <div class="health-bar">
+                    <div class="bar-container">
+                        <div class="bar-fill bp" id="bpBar"></div>
+                    </div>
+                    <div class="bar-text" id="bpText" onclick="editHealth('bp')">25/100</div>
+                </div>
+            </div>
+
+            <div class="level-info">
+                <div><strong>Niveau:</strong> <span id="currentLevel">5</span></div>
+                <div><strong>EXP:</strong> <span id="currentExp" contenteditable="true" style="background: rgba(255,255,255,0.1); padding: 2px; border-radius: 3px;">0</span>/<span id="nextLevelExp">1000</span></div>
+                <div style="font-size: 12px; color: #aaa;">Suivant</div>
+                <div><strong>PDS:</strong> <span id="developmentPoints" contenteditable="true" style="background: rgba(255,255,255,0.1); padding: 2px; border-radius: 3px;">0</span></div>
+                <div><strong>Blood Stone:</strong> <span id="availablePoints" contenteditable="true" style="background: rgba(255,255,255,0.1); padding: 2px; border-radius: 3px;">3</span></div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <h3>Équipement</h3>
+            <div class="equipment-grid" id="equipmentGrid"></div>
+
+            <div class="bonus-section">
+                <h4>Bonus</h4>
+                <input type="text" class="bonus-input" id="bonusInput" placeholder="Ex: +5 end, +3 for, +10 pv">
+            </div>
+
+            <div class="skills-section">
+                <h3>Compétences</h3>
+                <div id="skillsList"></div>
+            </div>
+        </div>
+
+        <div class="spherier-panel">
+            <h2>Sphérier - Le Prisonnier Perdu</h2>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoomIn()">+</button>
+                <button class="zoom-btn" onclick="zoomOut()">-</button>
+                <button class="zoom-btn" onclick="resetZoom()">⌂</button>
+            </div>
+            <div class="wolf-spherier" id="wolfSpherier"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="saveGame()">Sauvegarder</button>
+        <button class="btn" onclick="loadGame()">Charger</button>
+        <button class="btn" onclick="exportData()">Exporter JSON</button>
+        <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)">
+        <button class="btn" onclick="document.getElementById('importFile').click()">Importer JSON</button>
+    </div>
+
+    <div id="nodeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle">Nœud</h3>
+            <div id="modalContent"></div>
+            <button class="btn" id="unlockBtn" onclick="unlockNode()" style="display: none;">Débloquer</button>
+        </div>
+    </div>
+
+    <script>
+        // Données du jeu
+        let gameData = {
+            character: {
+                name: "Ritcher Valehart",
+                photo: null,
+                level: 5,
+                exp: 0,
+                nextLevelExp: 1000,
+                developmentPoints: 0,
+                availablePoints: 3,
+                stats: {
+                    pv: 750, pvMax: 750,
+                    mp: 75, mpMax: 75,
+                    sm: 50, smMax: 50,
+                    bp: 25, bpMax: 100,
+                    for: 30, end: 30, mag: 25, agi: 25, march: 25, cha: 25,
+                    repa: 25, cond: 25, surv: 30, disc: 25, info: 25, sed: 25,
+                    diplo: 25, intui: 25, per: 25, mani: 25, coord: 25, alch: 25
+                },
+                equipment: {
+                    tete: null, cou: null,
+                    manteau: { name: "Vêtement de prisonnier D17", bonus: "+3 Agl +3 End", color: "vert" },
+                    gants: null,
+                    pantalon: { name: "Pantalon de prisonnier D17", bonus: "+4 End", color: "vert" },
+                    bottes: { name: "Bottes Militaires", bonus: "+5 Agl +3 Survie", color: "orange" },
+                    mainGauche: { name: "Épée Rouillée", bonus: "+6 Force", color: "gris" },
+                    mainDroite: null, armeJet: null, armCein: null,
+                    accessoire1: { name: "Menottes détachées", bonus: "+3 End", color: "gris" },
+                    accessoire2: null
+                },
+                unlockedNodes: [0],
+                currentNode: 0,
+                skills: [],
+                bonus: ""
+            }
+        };
+
+        const statNames = {
+            for: "Force", end: "Endurance", mag: "Magie", agi: "Agilité",
+            march: "Marche", cha: "Charisme", repa: "Réparation", cond: "Conduite",
+            surv: "Survie", disc: "Discrétion", info: "Information", sed: "Séduction",
+            diplo: "Diplomatie", intui: "Intuition", per: "Perception", mani: "Manipulation",
+            coord: "Coordination", alch: "Alchimie"
+        };
+
+        const equipmentSlots = [
+            "tete", "cou", "manteau", "gants", "pantalon", "bottes",
+            "mainGauche", "mainDroite", "armeJet", "armCein", "accessoire1", "accessoire2"
+        ];
+
+        // CRÉER LES NŒUDS EN CERCLES CONCENTRIQUES
+        function createSpherierNodes() {
+            const centerX = 400;
+            const centerY = 300;
+            const nodes = [];
+            
+            // Centre (1 nœud)
+            nodes.push({ 
+                id: 0, x: centerX, y: centerY, cost: 0, type: "start", color: "or", 
+                reward: "Départ", description: "Point de départ", connections: [1, 2, 3, 4, 5, 6] 
+            });
+            
+            // Cercle 1 - 6 nœuds
+            const radius1 = 80;
+            const types1 = ["combat", "mental", "social", "artisanat", "survie", "bonus"];
+            const colors1 = ["rouge", "bleu", "mauve", "orange", "vert", "or"];
+            const rewards1 = ["+10 Force", "+10 Magie", "+10 Charisme", "+10 Alchimie", "+10 Survie +10 BP", "+500 PV"];
+            
+            for (let i = 0; i < 6; i++) {
+                const angle = (i * 60 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radius1;
+                const y = centerY + Math.sin(angle) * radius1;
+                nodes.push({
+                    id: i + 1, x: Math.round(x), y: Math.round(y), cost: 2,
+                    type: types1[i], color: colors1[i], reward: rewards1[i],
+                    description: `Base ${types1[i]}`, connections: [0, i + 7, i + 8 > 12 ? i + 2 : i + 8]
+                });
+            }
+            
+            // Cercle 2 - 12 nœuds
+            const radius2 = 140;
+            const types2 = ["combat", "combat", "mental", "mental", "social", "social", "artisanat", "artisanat", "survie", "survie", "bonus", "bonus"];
+            const colors2 = ["rouge", "rouge", "bleu", "bleu", "mauve", "mauve", "orange", "orange", "vert", "vert", "or", "or"];
+            const rewards2 = ["+6 End", "+6 Agi", "+40 MP", "+20 SM", "+6 Diplo", "+10 Séd", "+10 Répa", "+12 Coord", "+500 PV", "+16 Surv +10 BP", "+10 toutes stats", "+600 PV +20 SM"];
+            
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radius2;
+                const y = centerY + Math.sin(angle) * radius2;
+                nodes.push({
+                    id: i + 7, x: Math.round(x), y: Math.round(y), cost: 4,
+                    type: types2[i], color: colors2[i], reward: rewards2[i],
+                    description: `Développement`, connections: [Math.floor(i/2) + 1, i + 19, i + 20 > 36 ? i + 5 : i + 20]
+                });
+            }
+            
+            // Cercle 3 - 18 nœuds
+            const radius3 = 200;
+            const types3 = ["combat", "combat", "combat", "mental", "mental", "mental", "social", "social", "social", "artisanat", "artisanat", "artisanat", "survie", "survie", "survie", "bonus", "mystique", "instinct"];
+            const colors3 = ["rouge", "rouge", "rouge", "bleu", "bleu", "bleu", "mauve", "mauve", "mauve", "orange", "orange", "orange", "vert", "vert", "vert", "or", "or", "gris"];
+            const rewards3 = ["Technique: Coup Brutal", "Compétence: Rage du Prisonnier", "Technique: Esquive", "Sort: Apaisement", "Sort: Confusion", "Compétence: Résistance Mentale", "Technique: Persuasion", "Compétence: Manipulateur", "+12 Cha", "Compétence: Bricolage", "Sort: Potion mineure", "+16 Coord", "Technique: Récupération", "Compétence: Instinct de Survie", "Compétence: Camouflage", "+20 toutes stats", "Vision du Loup", "Compétence: Flair"];
+            
+            for (let i = 0; i < 18; i++) {
+                const angle = (i * 20 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radius3;
+                const y = centerY + Math.sin(angle) * radius3;
+                nodes.push({
+                    id: i + 19, x: Math.round(x), y: Math.round(y), cost: 11,
+                    type: types3[i], color: colors3[i], reward: rewards3[i],
+                    description: `Compétence avancée`, connections: [Math.floor(i/1.5) + 7, i + 37, i + 38 > 60 ? i + 7 : i + 38]
+                });
+            }
+            
+            // Cercle 4 - 24 nœuds (maîtrises)
+            const radius4 = 260;
+            const rewardsList = ["Maîtrise: Combattant Désespéré", "Compétence: Réflexes de Survie", "Maîtrise: Fantôme des Combats", "+20 Force", "+30 Magie", "Compétence: Illusion", "Maîtrise: Esprit Libéré", "Maîtrise: Maître des Esprits", "Maîtrise: Langue d'Argent", "+15 Charisme", "Compétence: Alchimiste de Fortune", "Maîtrise: Artisan Ingénieux", "Maîtrise: Transmutation Carcérale", "+25 Alchimie", "Maîtrise: Survivant Ultime", "Maîtrise: Ombre Vivante", "+30 Survie +15 BP", "+40 Discrétion +20 BP", "+50 toutes stats", "+3000 PV +150 MP", "Communion Lupine", "Hurlement du Loup", "Maîtrise: Prédateur Parfait", "+25 Intuition"];
+            const typesList = ["combat", "combat", "combat", "combat", "mental", "mental", "mental", "mental", "social", "social", "artisanat", "artisanat", "artisanat", "artisanat", "survie", "survie", "survie", "survie", "bonus", "bonus", "mystique", "mystique", "instinct", "instinct"];
+            const colorsList = ["rouge", "rouge", "rouge", "rouge", "bleu", "bleu", "bleu", "bleu", "mauve", "mauve", "orange", "orange", "orange", "orange", "vert", "vert", "vert", "vert", "or", "or", "or", "or", "gris", "gris"];
+            
+            for (let i = 0; i < 24; i++) {
+                const angle = (i * 15 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radius4;
+                const y = centerY + Math.sin(angle) * radius4;
+                
+                nodes.push({
+                    id: i + 37, x: Math.round(x), y: Math.round(y), cost: 23,
+                    type: typesList[i], color: colorsList[i], reward: rewardsList[i],
+                    description: `Maîtrise`, connections: [Math.floor(i/1.33) + 19, i + 61 < 73 ? i + 61 : null].filter(n => n !== null)
+                });
+            }
+            
+            // Cercle extérieur - 12 nœuds suprêmes
+            const radius5 = 320;
+            const supremeRewards = ["+50 Force +25 End", "+2500 PV", "+50 Magie +100 MP", "+80 SM", "+30 Charisme +20 Diplo", "+40 Séduction", "+50 Alchimie +30 Coord", "+60 Réparation", "+50 Survie +40 BP", "+60 Discrétion +30 BP", "+80 toutes stats", "Technique: Liberté"];
+            
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radius5;
+                const y = centerY + Math.sin(angle) * radius5;
+                
+                nodes.push({
+                    id: i + 61, x: Math.round(x), y: Math.round(y), cost: 58,
+                    type: "legendary", color: "or", reward: supremeRewards[i],
+                    description: `Pouvoir suprême`, connections: [Math.floor(i/0.5) + 37, 73, 74, 75]
+                });
+            }
+            
+            // Centre mystique - 3 nœuds ultimes
+            const radiusUltimate = 50;
+            const ultimates = [
+                { reward: "Transformation: Esprit du Loup", desc: "LÉGENDAIRE: Forme loup (80 MP)" },
+                { reward: "Éveil: Alpha Primordial", desc: "ULTIME: Maître des loups (100 MP)" },
+                { reward: "Éveil: Prisonnier Libéré", desc: "ULTIME: Liberté totale" }
+            ];
+            
+            for (let i = 0; i < 3; i++) {
+                const angle = (i * 120 - 90) * Math.PI / 180;
+                const x = centerX + Math.cos(angle) * radiusUltimate;
+                const y = centerY + Math.sin(angle) * radiusUltimate;
+                nodes.push({
+                    id: i + 73, x: Math.round(x), y: Math.round(y), cost: 115,
+                    type: "ultimate", color: "or", reward: ultimates[i].reward,
+                    description: ultimates[i].desc, connections: [61, 62, 63, 64, 65, 66]
+                });
+            }
+            
+            return nodes;
+        }
+
+        const spherierNodes = createSpherierNodes();
+        let currentZoom = 0.8;
+        let selectedNode = null;
+
+        function initGame() {
+            setupEvents();
+            updateDisplay();
+            createNodes();
+        }
+
+        function setupEvents() {
+            document.getElementById('characterName').addEventListener('input', function() {
+                gameData.character.name = this.value;
+            });
+
+            document.getElementById('bonusInput').addEventListener('input', function() {
+                gameData.character.bonus = this.value;
+                updateStats();
+            });
+
+            document.getElementById('currentExp').addEventListener('blur', function() {
+                gameData.character.exp = Math.max(0, parseInt(this.textContent) || 0);
+                checkLevelUp();
+                updateDisplay();
+            });
+
+            document.getElementById('developmentPoints').addEventListener('blur', function() {
+                gameData.character.developmentPoints = Math.max(0, parseInt(this.textContent) || 0);
+                updateDisplay();
+            });
+
+            document.getElementById('availablePoints').addEventListener('blur', function() {
+                gameData.character.availablePoints = Math.max(0, parseInt(this.textContent) || 0);
+                updateDisplay();
+            });
+        }
+
+        function updateDisplay() {
+            document.getElementById('characterName').value = gameData.character.name;
+            
+            updateBar('pv');
+            updateBar('sm');
+            updateBar('mp');
+            updateBar('bp');
+
+            document.getElementById('currentLevel').textContent = gameData.character.level;
+            document.getElementById('currentExp').textContent = gameData.character.exp;
+            document.getElementById('nextLevelExp').textContent = gameData.character.nextLevelExp;
+            document.getElementById('developmentPoints').textContent = gameData.character.developmentPoints;
+            document.getElementById('availablePoints').textContent = gameData.character.availablePoints;
+
+            document.getElementById('bonusInput').value = gameData.character.bonus;
+
+            updateStats();
+            updateEquipment();
+            updateSkills();
+        }
+
+        function updateBar(type) {
+            const current = gameData.character.stats[type];
+            const max = gameData.character.stats[type + 'Max'];
+            const percent = (current / max) * 100;
+            
+            document.getElementById(type + 'Bar').style.width = percent + '%';
+            document.getElementById(type + 'Text').textContent = `${current}/${max}`;
+        }
+
+        function checkLevelUp() {
+            while (gameData.character.exp >= gameData.character.nextLevelExp) {
+                gameData.character.exp -= gameData.character.nextLevelExp;
+                gameData.character.level++;
+                
+                gameData.character.nextLevelExp = Math.floor(1000 * Math.pow(1.015, gameData.character.level - 1));
+                
+                // Donner 3 PDS au lieu de stats automatiques
+                gameData.character.developmentPoints += 3;
+                
+                alert(`Niveau ${gameData.character.level} atteint ! +3 PDS`);
+            }
+        }
+
+        function updateStats() {
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = '';
+
+            for (const [key, name] of Object.entries(statNames)) {
+                const div = document.createElement('div');
+                div.className = 'stat-item';
+                
+                const bonus = getStatBonus(key);
+                const base = gameData.character.stats[key];
+                const total = base + bonus;
+                
+                if (bonus > 0) {
+                    div.innerHTML = `<span>${name}:</span><span>${base} +${bonus} (${total})</span>`;
+                } else {
+                    div.innerHTML = `<span>${name}:</span><span>${base}</span>`;
+                }
+                
+                // Permettre de cliquer pour modifier les stats
+                div.addEventListener('click', () => editStat(key, name));
+                
+                grid.appendChild(div);
+            }
+        }
+
+        function editStat(statKey, statName) {
+            const current = gameData.character.stats[statKey];
+            const newValue = prompt(`${statName} (actuel: ${current}):`, current);
+            
+            if (newValue !== null) {
+                const value = Math.max(0, parseInt(newValue) || 0);
+                gameData.character.stats[statKey] = value;
+                updateStats();
+            }
+        }
+
+        function getStatBonus(stat) {
+            let bonus = 0;
+            
+            for (const item of Object.values(gameData.character.equipment)) {
+                if (item && item.bonus) {
+                    const match = item.bonus.match(new RegExp(`\\+(\\d+)\\s+${stat}\\b`, 'i')) ||
+                                  item.bonus.match(new RegExp(`\\+(\\d+)\\s+${statNames[stat]}`, 'i'));
+                    if (match) bonus += parseInt(match[1]);
+                }
+            }
+            
+            if (gameData.character.bonus) {
+                const match = gameData.character.bonus.match(new RegExp(`\\+(\\d+)\\s+${stat}\\b`, 'i')) ||
+                              gameData.character.bonus.match(new RegExp(`\\+(\\d+)\\s+${statNames[stat]}`, 'i'));
+                if (match) bonus += parseInt(match[1]);
+            }
+            
+            return bonus;
+        }
+
+        function updateEquipment() {
+            const grid = document.getElementById('equipmentGrid');
+            grid.innerHTML = '';
+
+            const slotNames = {
+                tete: "Tête", cou: "Cou", manteau: "Manteau",
+                gants: "Gants", pantalon: "Pantalon", bottes: "Bottes",
+                mainGauche: "Main G.", mainDroite: "Main D.", armeJet: "Arme Jet",
+                armCein: "Ceinture", accessoire1: "Acc. 1", accessoire2: "Acc. 2"
+            };
+
+            for (const slot of equipmentSlots) {
+                const div = document.createElement('div');
+                div.className = 'equipment-slot';
+                
+                const item = gameData.character.equipment[slot];
+                if (item) {
+                    div.classList.add('equipped');
+                    if (item.color) div.classList.add(item.color);
+                    div.innerHTML = `
+                        <strong>${slotNames[slot]}</strong>
+                        <small>${item.name}</small>
+                        <div style="font-size: 9px; color: #aaa;">${item.bonus || ''}</div>
+                        <button onclick="unequip('${slot}')" style="font-size: 8px; background: #f44; border: none; color: white; padding: 2px; margin-top: 2px; border-radius: 2px; cursor: pointer;">Retirer</button>
+                    `;
+                } else {
+                    div.innerHTML = `<strong>${slotNames[slot]}</strong><small>Vide</small>`;
+                }
+                
+                div.addEventListener('click', () => editEquip(slot));
+                grid.appendChild(div);
+            }
+        }
+
+        function updateSkills() {
+            const list = document.getElementById('skillsList');
+            list.innerHTML = '';
+
+            for (const skill of gameData.character.skills) {
+                const div = document.createElement('div');
+                div.className = 'skill-item';
+                div.innerHTML = `
+                    <strong>${skill.name}</strong>
+                    <p>${skill.description}</p>
+                    <small>Coût: ${skill.cost} | Effet: ${skill.effect}</small>
+                `;
+                list.appendChild(div);
+            }
+        }
+
+        function changePhoto() {
+            document.getElementById('photoInput').click();
+        }
+
+        function loadPhoto(event) {
+            const file = event.target.files[0];
+            if (file && file.type === 'image/png') {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('characterPhoto').src = e.target.result;
+                    document.getElementById('characterPhoto').style.display = 'block';
+                    document.getElementById('photoPlaceholder').style.display = 'none';
+                    gameData.character.photo = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Veuillez sélectionner un fichier PNG.');
+            }
+        }
+
+        function editHealth(type) {
+            const names = { pv: 'Points de Vie', sm: 'Santé Mentale', mp: 'Points de Magie', bp: 'Besoins Primaires' };
+            
+            const current = gameData.character.stats[type];
+            const max = gameData.character.stats[type + 'Max'];
+
+            const newCurrent = prompt(`${names[type]} actuels (/${max}):`, current);
+            if (newCurrent !== null) {
+                gameData.character.stats[type] = Math.max(0, Math.min(parseInt(newCurrent) || 0, max));
+                updateBar(type);
+            }
+
+            const newMax = prompt(`${names[type]} maximum:`, max);
+            if (newMax !== null) {
+                gameData.character.stats[type + 'Max'] = Math.max(1, parseInt(newMax) || 1);
+                if (gameData.character.stats[type] > gameData.character.stats[type + 'Max']) {
+                    gameData.character.stats[type] = gameData.character.stats[type + 'Max'];
+                }
+                updateBar(type);
+            }
+        }
+
+        function editEquip(slot) {
+            const slotNames = {
+                tete: "Tête", cou: "Cou", manteau: "Manteau", gants: "Gants", pantalon: "Pantalon", bottes: "Bottes",
+                mainGauche: "Main Gauche", mainDroite: "Main Droite", armeJet: "Arme de Jet", armCein: "Ceinture",
+                accessoire1: "Accessoire 1", accessoire2: "Accessoire 2"
+            };
+
+            const current = gameData.character.equipment[slot];
+            const name = prompt(`Nom de l'objet pour ${slotNames[slot]}:`, current ? current.name : '');
+            
+            if (name === '') {
+                gameData.character.equipment[slot] = null;
+            } else if (name !== null) {
+                const bonus = prompt(`Bonus (ex: +5 Force +3 Agilité):`, current ? current.bonus : '');
+                const colors = ['gris', 'vert', 'bleu', 'mauve', 'orange', 'or'];
+                const color = prompt(`Couleur (${colors.join(', ')}):`, current ? current.color : 'gris');
+                
+                gameData.character.equipment[slot] = {
+                    name: name,
+                    bonus: bonus || '',
+                    color: colors.includes(color) ? color : 'gris'
+                };
+            }
+            
+            updateEquipment();
+            updateStats();
+        }
+
+        function unequip(slot) {
+            gameData.character.equipment[slot] = null;
+            updateEquipment();
+            updateStats();
+        }
+
+        function createNodes() {
+            const container = document.getElementById('wolfSpherier');
+            container.innerHTML = '';
+
+            // Créer connexions
+            for (const node of spherierNodes) {
+                for (const connId of node.connections) {
+                    const target = spherierNodes.find(n => n.id === connId);
+                    if (target && connId > node.id) {
+                        const conn = document.createElement('div');
+                        conn.className = 'connection';
+                        
+                        if (gameData.character.unlockedNodes.includes(node.id) && 
+                            gameData.character.unlockedNodes.includes(connId)) {
+                            conn.classList.add('active');
+                        }
+
+                        const dx = target.x - node.x;
+                        const dy = target.y - node.y;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+                        conn.style.left = (node.x + 15) + 'px';
+                        conn.style.top = (node.y + 15) + 'px';
+                        conn.style.width = length + 'px';
+                        conn.style.transform = `rotate(${angle}deg)`;
+
+                        container.appendChild(conn);
+                    }
+                }
+            }
+
+            // Créer nœuds
+            for (const node of spherierNodes) {
+                const elem = document.createElement('div');
+                elem.className = 'node';
+                elem.style.left = node.x + 'px';
+                elem.style.top = node.y + 'px';
+                elem.textContent = node.id;
+
+                if (gameData.character.unlockedNodes.includes(node.id)) {
+                    elem.classList.add('unlocked');
+                    if (node.color) elem.classList.add(node.color);
+                }
+                if (node.id === gameData.character.currentNode) {
+                    elem.classList.add('current');
+                }
+                if (isAvailable(node)) {
+                    elem.classList.add('available');
+                }
+
+                elem.addEventListener('click', () => openModal(node));
+                container.appendChild(elem);
+            }
+        }
+
+        function isAvailable(node) {
+            if (gameData.character.unlockedNodes.includes(node.id)) return false;
+            return node.connections.some(id => gameData.character.unlockedNodes.includes(id));
+        }
+
+        function openModal(node) {
+            selectedNode = node;
+            document.getElementById('modalTitle').textContent = `Nœud ${node.id}`;
+            
+            let content = `
+                <p><strong>Récompense:</strong> ${node.reward}</p>
+                <p><strong>Description:</strong> ${node.description}</p>
+                <p><strong>Coût:</strong> ${node.cost} Blood Stone</p>
+            `;
+
+            const unlockBtn = document.getElementById('unlockBtn');
+            
+            if (gameData.character.unlockedNodes.includes(node.id)) {
+                content += '<p><em>✓ Déjà débloqué</em></p>';
+                unlockBtn.style.display = 'none';
+            } else if (isAvailable(node)) {
+                if (gameData.character.availablePoints >= node.cost) {
+                    content += '<p><em>Peut être débloqué</em></p>';
+                    unlockBtn.style.display = 'block';
+                    unlockBtn.textContent = `Débloquer (${node.cost} Blood Stone)`;
+                } else {
+                    content += '<p><em>Pas assez de Blood Stones</em></p>';
+                    unlockBtn.style.display = 'none';
+                }
+            } else {
+                content += '<p><em>Non accessible</em></p>';
+                unlockBtn.style.display = 'none';
+            }
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('nodeModal').style.display = 'block';
+        }
+
+        function unlockNode() {
+            if (!selectedNode || gameData.character.availablePoints < selectedNode.cost) return;
+
+            gameData.character.availablePoints -= selectedNode.cost;
+            gameData.character.unlockedNodes.push(selectedNode.id);
+            gameData.character.currentNode = selectedNode.id;
+
+            applyReward(selectedNode);
+            updateDisplay();
+            createNodes();
+            closeModal();
+        }
+
+        function applyReward(node) {
+            const reward = node.reward;
+            
+            const matches = [...reward.matchAll(/\+(\d+)\s+(\w+)/gi)];
+            for (const match of matches) {
+                let value = parseInt(match[1]) * 2;
+                const statName = match[2].toLowerCase();
+                
+                if (statName === 'force' || statName === 'for') {
+                    gameData.character.stats.for += value;
+                } else if (statName === 'endurance' || statName === 'end') {
+                    gameData.character.stats.end += value;
+                } else if (statName === 'agilité' || statName === 'agi') {
+                    gameData.character.stats.agi += value;
+                } else if (statName === 'magie' || statName === 'mag') {
+                    gameData.character.stats.mag += value;
+                } else if (statName === 'survie' || statName === 'surv') {
+                    gameData.character.stats.surv += value;
+                    gameData.character.stats.bpMax += 10;
+                    gameData.character.stats.bp += 10;
+                } else if (statName === 'charisme' || statName === 'cha') {
+                    gameData.character.stats.cha += value;
+                } else if (statName === 'diplomatie' || statName === 'diplo') {
+                    gameData.character.stats.diplo += value;
+                } else if (statName === 'réparation' || statName === 'repa') {
+                    gameData.character.stats.repa += value;
+                } else if (statName === 'coordination' || statName === 'coord') {
+                    gameData.character.stats.coord += value;
+                } else if (statName === 'alchimie' || statName === 'alch') {
+                    gameData.character.stats.alch += value;
+                } else if (statName === 'séduction' || statName === 'sed') {
+                    gameData.character.stats.sed += value;
+                } else if (statName === 'discrétion' || statName === 'disc') {
+                    gameData.character.stats.disc += value;
+                } else if (statName === 'intuition' || statName === 'intui') {
+                    gameData.character.stats.intui += value;
+                } else if (statName === 'pv') {
+                    value *= 5;
+                    gameData.character.stats.pvMax += value;
+                    gameData.character.stats.pv += value;
+                } else if (statName === 'mp') {
+                    gameData.character.stats.mpMax += value;
+                    gameData.character.stats.mp += value;
+                } else if (statName === 'sm') {
+                    gameData.character.stats.smMax += value;
+                    gameData.character.stats.sm += value;
+                } else if (statName === 'bp') {
+                    gameData.character.stats.bpMax += value;
+                    gameData.character.stats.bp += value;
+                }
+            }
+
+            if (reward.includes('toutes stats')) {
+                const match = reward.match(/\+(\d+)\s+toutes stats/);
+                if (match) {
+                    const value = parseInt(match[1]) * 2;
+                    for (const stat in statNames) {
+                        gameData.character.stats[stat] += value;
+                    }
+                }
+            }
+
+            if (reward.includes('Technique:') || reward.includes('Compétence:') || reward.includes('Sort:') || reward.includes('Maîtrise:') || reward.includes('Éveil:') || reward.includes('Transformation:')) {
+                addSkill(reward);
+            }
+        }
+
+        function addSkill(reward) {
+            const skills = {
+                'Technique: Coup Brutal': {
+                    name: "Coup Brutal",
+                    description: "Attaque dévastatrice de prisonnier.",
+                    cost: "15 MP",
+                    effect: "Dégâts +150%, +25% chance critique"
+                },
+                'Compétence: Rage du Prisonnier': {
+                    name: "Rage du Prisonnier",
+                    description: "Fureur incontrôlable.",
+                    cost: "20 MP",
+                    effect: "+50% dégâts pendant 3 tours"
+                },
+                'Technique: Esquive': {
+                    name: "Esquive",
+                    description: "Évitement perfectionnée.",
+                    cost: "12 MP",
+                    effect: "+50% esquive pendant 3 tours"
+                },
+                'Sort: Apaisement': {
+                    name: "Apaisement",
+                    description: "Calme l'esprit troublé.",
+                    cost: "12 MP",
+                    effect: "Restaure 30 SM, -50% stress"
+                },
+                'Sort: Confusion': {
+                    name: "Confusion",
+                    description: "Confond l'ennemi.",
+                    cost: "22 MP",
+                    effect: "Ennemi attaque ses alliés 3 tours"
+                },
+                'Compétence: Résistance Mentale': {
+                    name: "Résistance Mentale",
+                    description: "Esprit endurci.",
+                    cost: "Passif",
+                    effect: "Immunité peur/confusion"
+                },
+                'Technique: Persuasion': {
+                    name: "Persuasion",
+                    description: "Art de convaincre.",
+                    cost: "18 MP",
+                    effect: "Force un accord favorable"
+                },
+                'Compétence: Manipulateur': {
+                    name: "Manipulateur",
+                    description: "Maîtrise manipulation.",
+                    cost: "25 MP",
+                    effect: "Contrôle mental 3 tours"
+                },
+                'Compétence: Bricolage': {
+                    name: "Bricolage",
+                    description: "Création improvisée.",
+                    cost: "20 MP",
+                    effect: "Objet temporaire +15 stats 5 tours"
+                },
+                'Sort: Potion mineure': {
+                    name: "Potion mineure",
+                    description: "Potion de soin basique.",
+                    cost: "15 MP",
+                    effect: "Crée potion soin 50 PV"
+                },
+                'Technique: Récupération': {
+                    name: "Récupération",
+                    description: "Récupération de survie.",
+                    cost: "10 MP",
+                    effect: "Restaure 25% PV + 15% SM"
+                },
+                'Compétence: Instinct de Survie': {
+                    name: "Instinct de Survie",
+                    description: "Sens du danger.",
+                    cost: "Passif",
+                    effect: "+20% esquive si PV < 25%"
+                },
+                'Compétence: Camouflage': {
+                    name: "Camouflage",
+                    description: "Art de se cacher.",
+                    cost: "20 MP",
+                    effect: "Invisibilité 5 tours"
+                },
+                'Vision du Loup': {
+                    name: "Vision du Loup",
+                    description: "Yeux de loup.",
+                    cost: "Passif",
+                    effect: "Vision nocturne, détecte auras"
+                },
+                'Compétence: Flair': {
+                    name: "Flair",
+                    description: "Sens développés.",
+                    cost: "8 MP",
+                    effect: "Détecte objets cachés 50m"
+                },
+                'Technique: Liberté': {
+                    name: "Liberté",
+                    description: "Brise les chaînes.",
+                    cost: "50 MP",
+                    effect: "Brise tous liens, immunité contrôle"
+                },
+                'Transformation: Esprit du Loup': {
+                    name: "Esprit du Loup",
+                    description: "Forme de loup spirituel.",
+                    cost: "80 MP",
+                    effect: "Forme loup 10 tours, stats x2"
+                },
+                'Éveil: Alpha Primordial': {
+                    name: "Alpha Primordial",
+                    description: "Alpha des loups.",
+                    cost: "100 MP",
+                    effect: "Maître des loups, contrôle meutes"
+                },
+                'Éveil: Prisonnier Libéré': {
+                    name: "Prisonnier Libéré",
+                    description: "Liberté absolue.",
+                    cost: "Passif",
+                    effect: "Liberté totale, immunité tous effets"
+                }
+            };
+
+            for (const [key, skill] of Object.entries(skills)) {
+                if (reward.includes(key)) {
+                    if (!gameData.character.skills.find(s => s.name === skill.name)) {
+                        gameData.character.skills.push(skill);
+                    }
+                    break;
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('nodeModal').style.display = 'none';
+            selectedNode = null;
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom + 0.2, 2.0);
+            document.getElementById('wolfSpherier').style.transform = `scale(${currentZoom})`;
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom - 0.2, 0.3);
+            document.getElementById('wolfSpherier').style.transform = `scale(${currentZoom})`;
+        }
+
+        function resetZoom() {
+            currentZoom = 0.8;
+            document.getElementById('wolfSpherier').style.transform = `scale(${currentZoom})`;
+        }
+
+        function saveGame() {
+            console.log('SAUVEGARDE SPHERIER:', JSON.stringify(gameData));
+            alert('Données sauvegardées dans la console (F12)');
+        }
+
+        function loadGame() {
+            const data = prompt('Collez vos données JSON ici:');
+            if (data) {
+                try {
+                    gameData = JSON.parse(data);
+                    updateDisplay();
+                    createNodes();
+                    alert('Chargé !');
+                } catch (e) {
+                    alert('Erreur: ' + e.message);
+                }
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(gameData, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'spherier_prisonnier.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        gameData = JSON.parse(e.target.result);
+                        updateDisplay();
+                        createNodes();
+                        alert('Importé !');
+                    } catch (error) {
+                        alert('Erreur: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('nodeModal')) {
+                closeModal();
+            }
+        }
+
+        window.onload = function() {
+            initGame();
+        }
+    </script>
+</body>
+</html>
